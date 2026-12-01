@@ -116,15 +116,24 @@ def test_connector_resolution_is_explicit() -> None:
 
 
 def test_poll_urls_must_match_provider_origin() -> None:
-    assert _same_origin_url(
-        "https://hooks.example/jobs/123", "https://hooks.example/generate", "webhook"
-    ) == "https://hooks.example/jobs/123"
+    assert (
+        _same_origin_url(
+            "https://hooks.example/jobs/123", "https://hooks.example/generate", "webhook"
+        )
+        == "https://hooks.example/jobs/123"
+    )
     with pytest.raises(GenerationError, match="hors origine"):
-        _same_origin_url("https://evil.example/steal", "https://hooks.example/generate", "webhook")
+        _same_origin_url(
+            "https://evil.example/steal", "https://hooks.example/generate", "webhook"
+        )
     with pytest.raises(GenerationError, match="hors origine"):
-        _same_origin_url("http://hooks.example/jobs/123", "https://hooks.example/generate", "webhook")
+        _same_origin_url(
+            "http://hooks.example/jobs/123", "https://hooks.example/generate", "webhook"
+        )
     with pytest.raises(GenerationError, match="hors origine"):
-        _same_origin_url("https://user:pass@hooks.example/jobs", "https://hooks.example/generate", "webhook")
+        _same_origin_url(
+            "https://user:pass@hooks.example/jobs", "https://hooks.example/generate", "webhook"
+        )
 
 
 def test_default_nexus_server_binds_to_loopback() -> None:
