@@ -16,6 +16,7 @@ from nexus.models import ValidationError, VideoRequest
 from nexus.providers import (
     GenerationError,
     _extract_media_url,
+    _same_origin_url,
     _validated_model_ref,
     build_provider,
     resolve_connector,
@@ -112,6 +113,26 @@ def test_connector_resolution_is_explicit() -> None:
     assert resolve_connector("replicate", {}) == "replicate"
     with pytest.raises(GenerationError, match="REPLICATE_API_TOKEN"):
         build_provider("replicate", {})
+
+
+def test_poll_urls_must_match_provider_origin() -> None:
+    assert _same_origin_url(
+        "https://hooks.example/jobs/123", "https://hooks.example/generate", "webhook"
+    ) == "https://hooks.example/jobs/123"
+    with pytest.raises(GenerationError, match="hors origine"):
+        _same_origin_url("https://evil.example/steal", "https://hooks.example/generate", "webhook")
+    with pytest.raises(GenerationError, match="hors origine"):
+        _same_origin_url("http://hooks.example/jobs/123", "https://hooks.example/generate", "webhook")
+    with pytest.raises(GenerationError, match="hors origine"):
+        _same_origin_url("https://user:pass@hooks.example/jobs", "https://hooks.example/generate", "webhook")
+
+
+def test_default_nexus_server_binds_to_loopback() -> None:
+    server = build_server(port=0)
+    try:
+        assert server.server_address[0] == "127.0.0.1"
+    finally:
+        server.server_close()
 
 
 def test_model_reference_validation() -> None:
