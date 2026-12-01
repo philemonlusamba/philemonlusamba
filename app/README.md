@@ -14,7 +14,7 @@ Depuis la racine du dépôt :
 python app/server.py
 ```
 
-Ouvrir <http://localhost:8000>. Sans clé API, l'application utilise trois
+Le serveur écoute sur la boucle locale uniquement par défaut. Ouvrir <http://localhost:8000>. Sans clé API, l'application utilise trois
 simulateurs déterministes : l'interface fonctionne donc immédiatement, sans
 réseau, sans installation et sans coût.
 
