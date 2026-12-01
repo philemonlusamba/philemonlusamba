@@ -123,9 +123,7 @@ def test_poll_urls_must_match_provider_origin() -> None:
         == "https://hooks.example/jobs/123"
     )
     with pytest.raises(GenerationError, match="hors origine"):
-        _same_origin_url(
-            "https://evil.example/steal", "https://hooks.example/generate", "webhook"
-        )
+        _same_origin_url("https://evil.example/steal", "https://hooks.example/generate", "webhook")
     with pytest.raises(GenerationError, match="hors origine"):
         _same_origin_url(
             "http://hooks.example/jobs/123", "https://hooks.example/generate", "webhook"
