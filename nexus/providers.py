@@ -112,8 +112,9 @@ class ReplicateProvider:
                 get_url = f"{self.base_url}/predictions/{external_id}"
             if not get_url:
                 raise GenerationError("Replicate n'a fourni aucun URL de suivi")
+            get_url = _same_origin_url(str(get_url), self.base_url, "Replicate")
             prediction = _request_json(
-                "GET", str(get_url), None, {"Authorization": f"Bearer {self.token}"}
+                "GET", get_url, None, {"Authorization": f"Bearer {self.token}"}
             )
 
 
@@ -156,6 +157,10 @@ class FalProvider:
                 raise GenerationError("fal.ai n'a fourni ni resultat ni identifiant")
             status_url = f"{self.base_url}/{model_path}/requests/{request_id}/status"
             result_url = f"{self.base_url}/{model_path}/requests/{request_id}"
+
+        status_url = _same_origin_url(str(status_url), self.base_url, "fal.ai")
+        if result_url:
+            result_url = _same_origin_url(str(result_url), self.base_url, "fal.ai")
 
         started = time.monotonic()
         while True:
@@ -225,6 +230,7 @@ class WebhookProvider:
             return ProviderResult(url=direct, external_id=external_id, metadata={"raw": response})
         if not status_url:
             raise GenerationError("le webhook n'a fourni ni video_url ni status_url")
+        status_url = _same_origin_url(str(status_url), self.url, "webhook")
 
         started = time.monotonic()
         while True:
@@ -244,7 +250,8 @@ class WebhookProvider:
             if status in {"completed", "succeeded", "success", "done"}:
                 url = _extract_media_url(current)
                 if not url and current.get("result_url"):
-                    result = _request_json("GET", str(current["result_url"]), None, self.headers)
+                    result_url = _same_origin_url(str(current["result_url"]), self.url, "webhook")
+                    result = _request_json("GET", result_url, None, self.headers)
                     url = _extract_media_url(result)
                 if not url:
                     raise GenerationError("le webhook a termine sans URL video")
@@ -305,6 +312,32 @@ def _validated_model_ref(value: str, provider: str, example: str) -> str:
         raise GenerationError(f"model_ref requis pour {provider} (exemple: {example})")
     if ".." in value or not MODEL_REF_RE.fullmatch(value):
         raise GenerationError("model_ref contient des caracteres non autorises")
+    return value
+
+
+def _same_origin_url(value: str, base_url: str, provider: str) -> str:
+    """Refuse les URL de suivi cross-origin avant d'y transmettre un jeton."""
+    try:
+        candidate = urllib.parse.urlsplit(value)
+        base = urllib.parse.urlsplit(base_url)
+        candidate_port = candidate.port or (443 if candidate.scheme == "https" else 80)
+        base_port = base.port or (443 if base.scheme == "https" else 80)
+    except ValueError as exc:
+        raise GenerationError(f"URL de suivi invalide pour {provider}") from exc
+
+    valid_candidate = (
+        candidate.scheme in {"http", "https"}
+        and bool(candidate.hostname)
+        and candidate.username is None
+        and candidate.password is None
+    )
+    same_origin = (
+        candidate.scheme == base.scheme
+        and (candidate.hostname or "").lower() == (base.hostname or "").lower()
+        and candidate_port == base_port
+    )
+    if not valid_candidate or not same_origin:
+        raise GenerationError(f"URL de suivi hors origine refusee pour {provider}")
     return value
 
 

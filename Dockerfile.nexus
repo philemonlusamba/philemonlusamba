@@ -12,4 +12,4 @@ COPY nexus ./nexus
 
 EXPOSE 8001
 
-CMD ["python", "-m", "nexus.server"]
+CMD ["python", "-m", "nexus.server", "--host", "0.0.0.0"]

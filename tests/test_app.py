@@ -18,6 +18,14 @@ def _clear_keys(monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.delenv(key, raising=False)
 
 
+def test_app_server_defaults_to_loopback() -> None:
+    server = build_server(port=0)
+    try:
+        assert server.server_address[0] == "127.0.0.1"
+    finally:
+        server.server_close()
+
+
 def test_default_specs_fall_back_to_three_named_mocks(monkeypatch: pytest.MonkeyPatch) -> None:
     _clear_keys(monkeypatch)
     assert default_app_specs() == ["mock:openai", "mock:anthropic", "mock:gemini"]
