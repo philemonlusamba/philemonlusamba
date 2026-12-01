@@ -18,7 +18,7 @@ Aucune installation n'est nécessaire pour la démo :
 python -m nexus.server --port 8001
 ```
 
-Ouvrez <http://localhost:8001>. Le mode `Nexus Demo` produit un aperçu animé et
+Le serveur écoute uniquement sur `127.0.0.1` par défaut ; il n’est donc pas exposé au réseau local. Pour un accès distant, configurez explicitement `--host` et protégez le service par un proxy authentifié. Ouvrez <http://localhost:8001>. Le mode `Nexus Demo` produit un aperçu animé et
 peut l'exporter en **vidéo WebM directement dans le navigateur**. Il n'appelle
 aucune IA réelle et ne génère aucun coût.
 
@@ -147,8 +147,8 @@ de secrets de l'hébergeur, jamais dans l'image ou le dépôt.
 ## Sécurité et limites
 
 - les secrets sont lus exclusivement dans l'environnement du serveur ;
-- les URL de webhook viennent de l'environnement, pas du navigateur, pour
-  éviter un proxy SSRF arbitraire ;
+- les URL de webhook viennent de l'environnement, pas du navigateur ; les URL de suivi retournées doivent rester sur la même origine avant que le jeton ne soit renvoyé ;
+- le serveur écoute sur la boucle locale par défaut ; le conteneur Docker expose explicitement le port dans son réseau de conteneurs ;
 - les requêtes, tailles et valeurs sont bornées ;
 - l'historique `runs/nexus_jobs.json` ne contient aucune clé ;
 - l'annulation Nexus n'annule pas nécessairement la facturation déjà engagée
