@@ -239,7 +239,7 @@ class CouncilHandler(BaseHTTPRequestHandler):
         self._send_json(HTTPStatus.OK, report)
 
 
-def build_server(host: str = "0.0.0.0", port: int = 8000) -> ThreadingHTTPServer:
+def build_server(host: str = "127.0.0.1", port: int = 8000) -> ThreadingHTTPServer:
     """Cree le serveur sans le demarrer (testable sur un port ephemere)."""
     server = ThreadingHTTPServer((host, port), CouncilHandler)
     server.daemon_threads = True
@@ -250,7 +250,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Conseil ChatGPT x Claude x Gemini (app web locale)"
     )
-    parser.add_argument("--host", default="0.0.0.0", help="interface d'ecoute (defaut 0.0.0.0)")
+    parser.add_argument("--host", default="127.0.0.1", help="interface d'ecoute (defaut 127.0.0.1)")
     parser.add_argument(
         "--port",
         type=int,
